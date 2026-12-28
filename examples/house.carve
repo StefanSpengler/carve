@@ -1,0 +1,100 @@
+prop House
+# main house x -23..5, garage x 5..23, front -z. No rooms inside the house; the garage is hollow and open.
+part Base #8d8f94 mat=studs
+box 30 1 24 on -9 0 0
+box 10 1 5 on -9 0 -13.5
+box 10 0.5 2 on -9 0 -17
+part Walls #f3e2bd mat=studs
+extrude 28 -11,0.9 11,0.9 11,13 0,23 -11,13 axis=x move -9 0 0
+part Roof #b8433a mat=studs
+extrude 30 -12.6,11.45 0,22.9 12.6,11.45 12.6,12.85 0,24.3 -12.6,12.85 axis=x move -9 0 0
+part Chimney #a4573f mat=studs
+box 4 12 4 on -17 15 5
+part ChimneyCap #8d8f94 mat=studs
+box 5 1 5 on -17 26.9 5
+cut box 2 2 2 on -17 27.3 5
+
+part GarageWalls #f3e2bd mat=studs
+extrude 22 5,0 23,0 23,10 14,16 5,10 move 0 0 -2
+cut extrude 20 6,-1 22,-1 22,9.9 14,15.2 6,9.9 move 0 0 -2
+cut box 14 9 3 on 14 -0.5 -13
+part GarageRoof #b8433a mat=studs
+extrude 24 3.6,8.97 14,15.9 24.4,8.97 24.4,10.37 14,17.3 3.6,10.37 move 0 0 -2
+cut Walls
+part GarageFloor #9b9da3 mat=studs
+box 17 0.4 21.6 on 14 0 -2.05
+part Driveway #7d8086 mat=studs
+box 16 0.3 14 on 14 0 -19.8
+part GarageDoor #ffffff mat=studs stud=0.5
+box 14.4 1.4 0.4 on 14 7.6 -12.3
+for i 0..4
+box 14.4 0.4 1.9 on 14 9 -11.1+i*2
+end
+box 14.4 0.2 8 on 14 9.1 -8.2
+box 14.4 1 0.4 on 14 8.4 -12.2 rot -35 0 0
+part GarageRails #6a6d73 mat=studs stud=0.25
+box 1.2 0.3 10 on 6.5 8.8 -8
+box 1.2 0.3 10 on 21.5 8.8 -8
+
+def frame w h
+box w+1.2 h+1.2 0.5
+cut box w h 2
+box 0.4 h+0.2 0.35
+box w+0.2 0.4 0.35
+box w+2 0.5 1 at 0 -h/2-0.6 -0.2
+end
+part Trim #ffffff mat=studs stud=0.5
+for x -18 0
+frame 5 5 at x 7 -11.15
+end
+for x -18 -9 0
+frame 5 5 rot 0 180 0 at x 7 11.15
+end
+for z -5 5
+frame 4 5 rot 0 90 0 at -23.15 7 z
+end
+frame 3 3 rot 0 90 0 at -23.15 16.5 0
+frame 4 3.4 rot 0 -90 0 at 23.15 6 -2
+# door frame, porch posts, garage frame
+group
+box 6 9.6 0.5 on -9 0.95 -11.15
+cut box 4.8 9 2 on -9 0.5 -11.15
+end
+for x -13 -5
+box 0.8 8.2 0.8 on x 0.95 -15.2
+end
+group
+box 16 9.4 0.5 on 14 0 -13.15
+cut box 14 17 3 on 14 0 -13.15 move 0 -8.5 0
+end
+part Panes #7cc7e8 mat=studs stud=0.5
+for x -18 0
+box 5.2 5.2 0.2 at x 7 -11.05
+end
+for x -18 -9 0
+box 5.2 5.2 0.2 at x 7 11.05
+end
+for z -5 5
+box 0.2 5.2 4.2 at -23.05 7 z
+end
+box 0.2 3.2 3.2 at -23.05 16.5 0
+box 0.2 3.6 4.2 at 23.05 6 -2
+part PorchRoof #b8433a mat=studs stud=0.5
+extrude 5.6 -14.6,8.6 -9,11.6 -3.4,8.6 -3.4,9.5 -9,12.5 -14.6,9.5 move 0 0 -13.6
+part PorchGable #ffffff mat=studs stud=0.5
+extrude 4.6 -13.8,8.95 -4.2,8.95 -9,11.7 move 0 0 -13.4
+part Door #3f6fb5 mat=studs stud=0.5
+box 5 8.7 0.4 on -9 0.95 -11.1
+part DoorPanels #5a8bd0 mat=studs stud=0.25
+box 3.2 3 0.2 on -9 5.8 -11.35
+box 3.2 3 0.2 on -9 1.9 -11.35
+part Knob #f0c14b mat=studs stud=0.125
+sphere 0.28 sides=8 at -7.1 5.2 -11.45
+part Path #9b9da3 mat=studs
+box 6 0.2 9 on -9 0 -22.3
+part Bushes #4f9d45 mat=studs stud=0.5
+for x -21 -17.5 0 3.2
+sphere 1.8 sides=8 scale 1 0.9 0.85 on x -0.2 -13.1
+end
+expect grounded
+expect apart GarageDoor Trim

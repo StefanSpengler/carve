@@ -1,0 +1,10 @@
+prop Mug
+part Cup red pivot=bottom
+cyl 1 2 sides=48 on 0 0 0
+cut cyl 0.8 2 sides=48 on 0 0.2 0
+bevel 0.06 seg=3
+pipe 0.15 0.9,0.5,0 1.6,0.5,0 1.6,1.5,0 0.9,1.5,0 soft=0.4
+expect holes 1
+
+part Coffee brown
+cyl 0.82 0.1 sides=48 on 0 1.5 0

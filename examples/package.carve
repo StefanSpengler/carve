@@ -1,0 +1,26 @@
+prop Package
+part Box #c4935a mat=studs
+box 2.5 1.5 2 on 0 0 0
+# seam between the flaps
+cut box 2.6 0.05 0.04 at 0 1.5 0
+part Tape #e8cf9a mat=studs stud=0.125
+group
+box 2.54 1.02 0.5 at 0 1.01 0
+cut box 2.46 2 1 at 0 0.48 0
+end
+part Label white mat=studs stud=0.125
+box 0.75 0.04 0.5 on 0.7 1.485 -0.62
+box 1 0.75 0.04 at 0.5 0.75 -1.01
+part Print #33363b mat=studs stud=0.0625
+for i 0..7
+box 0.03+0.03*(i%3) 0.22 0.02 at 0.15+i*0.11 0.6 -1.035
+end
+box 0.6 0.05 0.02 at 0.42 0.98 -1.035
+box 0.4 0.05 0.02 at 0.32 0.86 -1.035
+# this side up
+for x -0.75 -0.4
+extrude 0.04 -0.12,0 0.12,0 0,0.18 at x 0.92 -1.01
+box 0.07 0.3 0.04 at x 0.78 -1.01
+end
+box 0.6 0.05 0.04 at -0.575 0.58 -1.01
+expect width 2.54 all

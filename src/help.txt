@@ -1,0 +1,60 @@
+carve: script in, checked Roblox GLB + preview out. Scripts need no comments or indents.
+carve build f.carve|- [-o out.glb] [-p out.png] [--set name=value] [--unit stud|meter] [view options]    also writes out.luau; without -o only the picture
+carve view f.glb|f.carve -p out.png [--views iso,back,front,rear,left,right,top,bottom] [--close Part,Part] [--only Part,Part] [--cut y=1.5] [--tile 256]
+carve check f.glb | carve fix in.glb -o out.glb [--tris 5000] | carve studio: how to put a model into Roblox
+carve send f.glb [--at x,y,z] [--name Name]    upload it to Roblox and print the line that places it. Needs a key in ROBLOX_API_KEY and ROBLOX_USER_ID; ask before you upload
+--ref left=sheet.png[@x,y,w,h]    build or view: compare with a picture (@ = the piece of it, in pixels; one --ref per view). Shows picture | model | your outline on the picture, and prints the match, what is missing or extra and where. It also prints --fit left=px,py,scale (the pixel of world 0, pixels per stud): pass that from then on, so the scale stays put while you build, also for a single part
+One picture is enough: it adds close-ups of small spots itself, --close picks them, --tile 512 shows more. Build and read it in the same step.
+Always write to the same out.glb and out.png: rebuilding is quick, nothing needs deleting.
+exit 0 good, 1 script error, 2 geometry fails (nothing written), 3 usage or file
+1 unit = 1 stud, Y up, front -Z, right +X, degrees. rot x 90: up to back; y 90: back to right; z 90: right to up
+
+STATEMENTS one per line or ; between, # comment, all numbers can be expressions
+prop Name [shade=0.8] [stud=width] [tris=9000]    tris: limit for the whole model, kept for you
+part Name color [pivot=center|bottom|top|left|right|front|back|x,y,z] [mat=plastic] [stud=width] [alpha=1] [shade=0.8] [crease=37] [tris=max]
+  = one MeshPart, one colour; lines below build it. #rrggbb or COLORNAMES
+  mat MATERIALS
+  studs: texture; their width suits the size of the prop, or set stud=. Make the whole part an even number of them in w h d. glass: alpha 0.5. shade bakes soft shading, adds triangles, 0 = off
+SHAPE | cut SHAPE | keep SHAPE    join, subtract, intersect with this part so far (in a def or group: only that). No effect = error
+let w = 4    + - * / % ^ < > == sin cos tan asin acos atan atan2 sqrt abs min max floor ceil round rand(seed)
+let A = 1,2,3    a named point; let tail = 0,7,1 0,5,3 0,4,5 a list. Name the spots a model hangs on once and build from them: hull A B C D, pipe 0.2 tail, at A, pivot=A, for p tail, def limb a b
+A.x  tail[0]  tail[-1] last  tail[1.5] halfway  tail[1..3] items 1 and 2  tail.n how many  tail.rev last first    A+(0,1,0)  A*(-1,1,1)  lerp(A,B,0.3)  dist(A,B)    let top = tail+(0,1,0) moves every point, also of loft sections, whose sizes stay
+for i 0..6 | for a 0..90 by 15 | for s -1 1 ... end    range end not included; part Leg{i} makes names
+if i%2==0 ... end
+group rot 0 0 9 at 0 2 0 ... end    built apart, then joined; at, rot.. may follow end instead; cut group, keep group
+def leg h r=0.2 ... end    then a shape: leg 3 r=0.1 rot 0 45 0 at 1 0 0. With part lines inside it places whole assemblies (at on hang move rot flip)
+PartName    an earlier part is a shape too: cut Body
+Name.top    measure a part (me = this): left right bottom top front back x y z w h d
+expect holes 2    fail if this part so far differs; also solids width height depth. expect height 12 all = whole model
+expect symmetric x [coord=0] [A,B] | grounded [A,B] | stable | touching A B | apart A B [gap] | tris 10000    checked on the finished model, any line
+expect swing Lid 0 95 axis=x at=0,2.4,1.8 [ignore=Hinge]    turns like rot from where it is built; must hit nothing new
+use walls.carve    adds that file, no prop, expects see its own parts: one file per agent
+
+SHAPES centred on the origin, full sizes, r = radius; also sides= axis=y
+box w h d [round=r] | cyl r h [r2=] | cone r h | sphere r | capsule r h | torus R r [ring=] | wedge w h d (high at back)
+extrude h x,y x,y.. [axis=z] [twist=] [top=scale] [soft=0] [round=0]    points: axis z x,y; y x,z; x z,y. soft curves the outline
+(outlines keep their coordinates: extrude, lathe, pipe, hull, loft)
+lathe r,h r,h.. [angle=360] [soft=0] | hull x,y,z ..
+pipe r x,y,z x,y,z.. [r2=] [soft=r rounds corners] [curve=1 bends through the points]
+loft x,y,z,w,h x,y,z,w,h.. or x,y,z,r.. [sides=8] [turn=0] [curve=1] [outline=LIST] [axis=z]    one body through sections of any size: limbs, horns, car bodies, bottles, shoes. w across, h up (along y: h back); 0 at an end = tip. axis= keeps sections flat instead of across the path; outline= their shape, 2D points, stretched to w h. Both kinds of section mix
+loft A B C    own sections, each a list of as many 3D points in the same order round from the same corner; one point at an end = tip. A mirrored section goes round the other way: B*(-1,1,1) may need .rev
+
+MODIFIERS after a shape or group, or on their own line for the whole part; left to right
+snap side Part [sink=0] slide it onto that side until it touches | align side Part [sink=0] make those sides flush
+center Part [axis=xyz] on its middle; center A,B between the two. e.g. cyl 0.2 1 center Body snap left Body
+at x y z puts its origin there, a second one replaces the first | on x y z bottom centre there | hang x y z top centre there | move x y z | rot x y z in place, before or after at | scale k|x y z | flip axis [coord=0]
+bevel size [seg=1] [edges=all|top|bottom|x|y|z] | round r any shape without dents | smooth levels [keep=180] subdivision
+mirror axis [coord=0] adds a copy | array n dx dy dz | ring n [axis=y] [arc=360] [from=0] [c=x,y,z] turned copies, arc = first to last
+drop x z [on=Part] [sink=0] [tilt=1] land on a surface, lean with it
+scatter n [on=Part] [gap=0] [area=w,d] [lean=0] [sink=0] [tilt=1] [seed=1] many random drops
+under Part,Part trim to their underside | inset t shrink walls: hollows, panes | shell t [open=top|bottom|left|right|front|back]
+taper k [axis=y] | twist deg [axis=y] | bend deg [toward=x] | jitter amount [seed=1] | hullall | through with cut: must open a hole
+
+EXAMPLES
+part Cup white pivot=bottom; cyl 1 2 on 0 0 0 bevel 0.1 edges=bottom; cut cyl 0.8 2 on 0 0.2 0
+pipe 0.15 0.9,0.5,0 1.6,0.5,0 1.6,1.5,0 0.9,1.5,0 soft=0.4
+sphere 0.1 at 2 1 -3 mirror x mirror z    four rivets, no loop
+box 6 0.3 0.8 at 0 2 0 ring 7 axis=x arc=120 from=-60    barrel lid planks
+cyl 0.25 0.08 sides=12 scatter 40 on=Heap gap=0.3 lean=20 sink=0.02    coins
+cut cab inset 0.2; part Glass cyan mat=glass; cab inset 0.05; cut cab inset 0.15
+extrude 1 -3,0 -2,2 0,3 2,2 3,0 axis=x soft=0.8 round=0.2    fender

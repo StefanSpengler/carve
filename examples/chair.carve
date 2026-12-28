@@ -1,0 +1,75 @@
+# Garden chair: every joint is a named point, front is -Z. The left side is the right one times Other.
+prop GardenChair
+let Foot = 1.35, 0, -1.4
+let Knee = 1.35,2.3,-1.25
+let Heel = 1.35,0,1.6
+let Hip = 1.35,2.3,1.2
+let Head = Hip + (0,3.3,0.7)
+let Other = -1,1,1
+let Seat = 0,Knee.y+0.08,0
+let Slat = 3,0.2,0.5
+let joints = Knee Hip Head
+let post = Hip lerp(Hip,Head,0.5) Head
+let arm = lerp(Hip,Head,0.4) Knee+(0,1.3,-0.1) Knee
+let back = post[0.5] post[1] post[1.5] post[1.9]
+let widths = 2.6 2.7 2.7 2.6
+let lean = atan((Head.z-Hip.z)/(Head.y-Hip.y))
+def bar a b r=0.12 ball=1
+  pipe r a b sides=10
+  if ball
+    sphere r*1.15 sides=10 at b
+  end
+end
+def across p=Head r=0.1
+  bar p p*Other r=r ball=0
+end
+def rope way r=0.1
+  pipe r way sides=10 soft=0.3
+end
+
+part Frame #6b4a2f pivot=Seat
+for s -1 1
+  let M = s,1,1
+  bar Foot*M Knee*M
+  bar Heel*M Hip*M ball=0
+  bar Knee*M Hip*M
+  bar Hip*M Head*M r=0.1
+end
+across
+across Knee
+across Hip r=0.11
+across lerp(Foot,Knee,0.35) r=0.08
+part Seat tan
+let Row = Seat+(0,0,-1.2)
+for i 0..5
+  box Slat.x Slat.y Slat.z bevel 0.04 on Row
+  let Row = Row+(0,0,0.6)
+end
+part Back tan
+for i 0..back.n
+  box widths[i] 0.4 0.15 rot lean 0 0 at back[i]*(0,1,1)
+end
+part Arms #6b4a2f
+rope arm r=0.11
+rope arm*Other r=0.11
+part Pads tan
+let Lift = 0,0.12,0
+for arm -1 1
+  box 0.5 0.14 1.8 at 1.35*arm 3.61 0.05 move Lift
+end
+part Bolts steel mat=metal
+for p joints
+  sphere 0.17 sides=10 at p+(0.06,0,0) mirror x
+end
+sphere 0.05 sides=8 at arm[-1]+(0.12,0.3,0) array 3 Lift
+part Cushion #b8463c
+let low = 1.1,0,-1.1 1.1,0,0.9
+let high = low*(0.9,1,0.9)+(0,0.3,0)
+hull low low*Other high high*Other move Seat move 0 0.2 0
+def cup i p h=0.5
+  part Cup{i} white
+  cyl 0.18 h on p
+  cut cyl 0.11 h on p+(0,0.06,0)
+end
+cup 1 arm[0.35]+(0,0.18,0)
+cup 2 arm[0.7]*Other+(0,0.18,0) h=0.35

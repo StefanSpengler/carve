@@ -1,0 +1,65 @@
+[package]
+name = "carve"
+version = "0.1.0"
+edition = "2021"
+description = "Headless, agent-first 3D modeler for Roblox props"
+license-file = "LICENSE"
+
+[workspace]
+members = ["hot"]
+
+[dependencies]
+carve-hot = { path = "hot" }
+manifold-rust = "0.19.10"
+miniz_oxide = "0.8"
+
+[dev-dependencies]
+gltf = { version = "1.4", default-features = false, features = ["utils", "names"] }
+
+# Small first; the ray tracer in hot/ is where the time goes, so only that is built for speed.
+[profile.release]
+opt-level = "s"
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = true
+
+[profile.release.package.carve-hot]
+opt-level = 3
+[profile.release.package.miniz_oxide]
+opt-level = 3
+[profile.release.package.clipper2-rust]
+opt-level = "z"
+[profile.release.package.dashu-int]
+opt-level = "z"
+[profile.release.package.dashu-ratio]
+opt-level = "z"
+[profile.release.package.dashu-base]
+opt-level = "z"
+[profile.release.package.num-modular]
+opt-level = "z"
+
+# Geometry is unusably slow unoptimised; tests should feel like the real thing.
+[profile.dev]
+opt-level = 1
+[profile.dev.package."*"]
+opt-level = 3
+
+# Same tests, built for running them instead of for size: cargo test --profile quick
+[profile.quick]
+inherits = "release"
+opt-level = 3
+lto = false
+codegen-units = 16
+incremental = true
+strip = false
+[profile.quick.package.clipper2-rust]
+opt-level = 3
+[profile.quick.package.dashu-int]
+opt-level = 3
+[profile.quick.package.dashu-ratio]
+opt-level = 3
+[profile.quick.package.dashu-base]
+opt-level = 3
+[profile.quick.package.num-modular]
+opt-level = 3

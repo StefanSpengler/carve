@@ -1,0 +1,6 @@
+[package]
+name = "carve-hot"
+version = "0.1.0"
+edition = "2021"
+description = "The one loop of carve that is compiled for speed; the rest is compiled for size"
+license-file = "../LICENSE"
